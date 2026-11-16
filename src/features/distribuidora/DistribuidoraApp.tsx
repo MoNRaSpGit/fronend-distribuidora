@@ -15,6 +15,7 @@ import {
   saveSession,
   type Session
 } from "./distribuidora.session";
+import { ServiceNotice } from "../../shared/components/ServiceNotice";
 
 type Route = "vendedor" | "oficina";
 
@@ -89,6 +90,7 @@ export function DistribuidoraApp() {
 
   return (
     <div className="app">
+      <ServiceNotice appPath="distribuidora" token={session.token} />
       <header className="app-bar">
         <div className="app-bar-brand">
           <img src={EMPRESA_LOGO_URL} alt="" />
