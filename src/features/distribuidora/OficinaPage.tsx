@@ -116,6 +116,9 @@ function historialDigitsToDateKey(digits: string): string | null {
 // calle, abre uno y lo pasa a boleta (queda numerada y lista para
 // imprimir). Tambien da de alta clientes y, en la pestaña Productos,
 // agrega y edita el catalogo.
+// Usuarios nuestros (Logic Lab) que no son de la distribuidora: no cuentan en la grafica.
+const INTERNAL_USER_NAMES = new Set(["Admin (nosotros)"]);
+
 export function OficinaPage({ role, currentUserName }: Props) {
   const isAdmin = role === "admin";
   const [section, setSection] = useState<Section>("pendiente");
@@ -183,7 +186,11 @@ export function OficinaPage({ role, currentUserName }: Props) {
 
   const sellerWeekBuckets: SellerWeekBucket[] = useMemo(() => {
     if (!isAdmin) return [];
-    const names = [currentUserName, ...new Set(allOrders.map((order) => order.soldBy).filter((name): name is string => !!name && name !== currentUserName && (!activeSellerNames || activeSellerNames.has(name))))];
+    // Nuestro usuario interno ("Admin (nosotros)") nunca sale en la grafica (04/12/2026).
+    // Si entramos como nosotros, Matías igual queda primero (azul).
+    const visible = (name: string) => !INTERNAL_USER_NAMES.has(name) && (!activeSellerNames || activeSellerNames.has(name));
+    const others = [...new Set(allOrders.map((order) => order.soldBy).filter((name): name is string => !!name && name !== currentUserName && visible(name)))];
+    const names = visible(currentUserName) ? [currentUserName, ...others] : others.sort((a, b) => (a === "Matías" ? -1 : b === "Matías" ? 1 : 0));
     const sellers = names.map((name, index) => ({ name, color: SELLER_COLORS[index % SELLER_COLORS.length] }));
     return weekBuckets.map((bucket) => ({
       key: bucket.key,
