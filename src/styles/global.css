@@ -1499,3 +1499,39 @@ input {
 .comision-order-row {
   padding: 4px 0;
 }
+
+/* Panel de control de Ventas (04/12/2026): Ingresos + Ganancia (% editable dejando apretado). */
+.income-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.income-tile { position: relative; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.income-tile-profit { background: var(--color-accent-soft); border-color: var(--color-accent); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.income-label { font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.income-tile-profit .income-label { color: var(--color-accent-dark); }
+.income-value { font-size: clamp(17px, 5.4vw, 24px); white-space: nowrap; font-weight: 800; color: var(--color-text); }
+.income-tile-profit .income-value { color: var(--color-accent-dark); }
+.income-sub { font-size: 12px; color: var(--color-muted); }
+.income-menu { position: absolute; right: 8px; top: calc(100% + 6px); z-index: 20; display: grid; gap: 4px; min-width: 190px; padding: 6px; border-radius: 12px; background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); }
+.income-menu button { white-space: nowrap; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.income-menu button:first-child { font-weight: 700; }
+.income-menu button:hover { background: var(--color-accent-soft); }
+.income-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+.income-quick button { padding: 12px 0; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.income-quick button.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+
+/* Ventas: Día / Semana / Mes y la pantalla del Mes (04/12/2026, estilo EME). */
+.period-switch { margin-bottom: 12px; }
+.period-switch button { flex: 1; }
+.month-selector { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.month-selector h3 { margin: 0; font-size: 18px; }
+.month-selector button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface); font-size: 22px; cursor: pointer; }
+.month-selector button:disabled { opacity: 0.35; cursor: default; }
+.month-week { margin-bottom: 8px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); overflow: hidden; }
+.month-week-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; background: transparent; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.month-week-arrow { color: var(--color-muted); width: 12px; }
+.month-week-totals { margin-left: auto; display: grid; justify-items: end; line-height: 1.2; }
+.month-week-totals small { color: var(--color-accent); font-weight: 700; }
+.month-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.month-table th { padding: 6px 10px; text-align: left; font-size: 12px; color: var(--color-muted); border-top: 1px solid var(--color-border); }
+.month-table td { padding: 8px 10px; border-top: 1px solid var(--color-border); white-space: nowrap; }
+.month-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.month-table tr.is-empty td { color: var(--color-muted); }
+.month-profit { color: var(--color-accent); font-weight: 700; }

@@ -165,6 +165,12 @@ export function fetchAllOrders() {
   return request<Order[]>(`/orders`, "No se pudieron cargar las ventas.", { headers: authHeader() });
 }
 
+// Ventas > Mes (04/12/2026): totales por dia y vendedor de un mes (solo admin).
+export type DailyTotal = { date: string; soldBy: string | null; count: number; total: number };
+export function fetchDailyTotals(month: string) {
+  return request<DailyTotal[]>(`/orders/daily-totals?month=${month}`, "No se pudieron cargar las ventas del mes.", { headers: authHeader() });
+}
+
 export function createOrder(input: { clientId: number; items: Array<{ productId: number; quantity: number }>; note?: string }) {
   return request<Order>("/orders", "No se pudo enviar el pedido. Probá de nuevo.", postJson(input));
 }

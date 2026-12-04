@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Boleta } from "./components/Boleta";
 import { ComisionPanel } from "./components/ComisionPanel";
+import { IncomePanel, loadMargin, saveMargin } from "./components/IncomePanel";
+import { MonthSales } from "./components/MonthSales";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { GestionClientesModal } from "./components/GestionClientesModal";
 import { OrderCard } from "./components/OrderCard";
@@ -160,6 +162,14 @@ export function OficinaPage({ role, currentUserName }: Props) {
   }, [ownOrders]);
   const todayTotal = useMemo(() => todayOrders.reduce((sum, order) => sum + Number(order.total), 0), [todayOrders]);
   const weekBuckets = useMemo(() => buildWeekBuckets(ownOrders), [ownOrders]);
+  // Ventas del admin (04/12/2026): Día / Semana / Mes y el % de ganancia (editable dejando apretado).
+  const [ventasPeriod, setVentasPeriod] = useState<"dia" | "semana" | "mes">("dia");
+  const [margin, setMargin] = useState(loadMargin);
+  function changeMargin(next: number) {
+    setMargin(next);
+    saveMargin(next);
+  }
+  const weekTotal = useMemo(() => weekBuckets.reduce((sum, bucket) => sum + bucket.total, 0), [weekBuckets]);
 
   // Grafica del admin: una barra por vendedor y por dia (azul Matías,
   // rojo Valentina, etc.) en vez de la linea unica de arriba.
@@ -683,13 +693,36 @@ export function OficinaPage({ role, currentUserName }: Props) {
         {allOrdersLoading && <p className="message">Cargando ventas…</p>}
         {!allOrdersLoading && !allOrdersError && (
           <>
-            {renderWeekChart()}
-            <p className="message message-ok">
-              {todayOrders.length === 0
-                ? "Todavía no hay ventas hoy."
-                : `${todayOrders.length} pedido(s) · Total ${formatMoney(todayTotal)}`}
-            </p>
-            {renderOrderList(todayOrders)}
+            {/* Panel de control (04/12/2026): el admin elige Día / Semana / Mes y ve ingresos y ganancia. */}
+            {isAdmin ? (
+              <div className="segmented period-switch" role="group" aria-label="Período">
+                {([
+                  ["dia", "Día"],
+                  ["semana", "Semana"],
+                  ["mes", "Mes"]
+                ] as const).map(([key, text]) => (
+                  <button key={key} type="button" className={ventasPeriod === key ? "is-active" : ""} onClick={() => setVentasPeriod(key)}>
+                    {text}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {isAdmin && ventasPeriod === "mes" ? <MonthSales margin={margin} onMarginChange={changeMargin} /> : null}
+            {isAdmin && ventasPeriod === "semana" ? (
+              <IncomePanel label="Ingresos de la semana" total={weekTotal} sub={{ label: "Hoy", total: todayTotal }} margin={margin} onMarginChange={changeMargin} />
+            ) : null}
+            {isAdmin && ventasPeriod === "dia" ? <IncomePanel label="Ingresos de hoy" total={todayTotal} margin={margin} onMarginChange={changeMargin} /> : null}
+            {!isAdmin || ventasPeriod === "semana" ? renderWeekChart() : null}
+            {!isAdmin || ventasPeriod === "dia" ? (
+              <>
+                <p className="message message-ok">
+                  {todayOrders.length === 0
+                    ? "Todavía no hay ventas hoy."
+                    : `${todayOrders.length} pedido(s) · Total ${formatMoney(todayTotal)}`}
+                </p>
+                {renderOrderList(todayOrders)}
+              </>
+            ) : null}
           </>
         )}
       </>
