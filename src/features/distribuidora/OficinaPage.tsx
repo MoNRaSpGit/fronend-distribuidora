@@ -11,7 +11,7 @@ import { PrintSheet } from "./components/PrintSheet";
 import { ProductosPanel } from "./components/ProductosPanel";
 import { SellerWeekChart, type SellerWeekBucket } from "./components/SellerWeekChart";
 import { WeekChart } from "./components/WeekChart";
-import { deleteOrder, fetchAllOrders, fetchOrders, invoiceOrder } from "./distribuidora.client";
+import { deleteOrder, fetchAllOrders, fetchOrders, fetchUsers, invoiceOrder } from "./distribuidora.client";
 import { errorMessage, formatInvoiceNumber, formatMoney } from "./distribuidora.shared";
 import type { Order, OrderStatus, Role } from "./distribuidora.types";
 
@@ -171,9 +171,19 @@ export function OficinaPage({ role, currentUserName }: Props) {
 
   // Grafica del admin: una barra por vendedor y por dia (azul Matías,
   // rojo Valentina, etc.) en vez de la linea unica de arriba.
+  // Vendedores ACTIVOS (04/12/2026): los desactivados (ej. Valeria) no salen
+  // en la grafica. null = todavia no se sabe (se muestran todos).
+  const [activeSellerNames, setActiveSellerNames] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!isAdmin) return;
+    fetchUsers()
+      .then((users) => setActiveSellerNames(new Set(users.map((user) => user.fullName ?? user.username))))
+      .catch(() => undefined);
+  }, [isAdmin]);
+
   const sellerWeekBuckets: SellerWeekBucket[] = useMemo(() => {
     if (!isAdmin) return [];
-    const names = [currentUserName, ...new Set(allOrders.map((order) => order.soldBy).filter((name): name is string => !!name && name !== currentUserName))];
+    const names = [currentUserName, ...new Set(allOrders.map((order) => order.soldBy).filter((name): name is string => !!name && name !== currentUserName && (!activeSellerNames || activeSellerNames.has(name))))];
     const sellers = names.map((name, index) => ({ name, color: SELLER_COLORS[index % SELLER_COLORS.length] }));
     return weekBuckets.map((bucket) => ({
       key: bucket.key,
@@ -187,7 +197,7 @@ export function OficinaPage({ role, currentUserName }: Props) {
           .reduce((sum, order) => sum + Number(order.total), 0)
       }))
     }));
-  }, [isAdmin, allOrders, currentUserName, weekBuckets]);
+  }, [isAdmin, allOrders, currentUserName, weekBuckets, activeSellerNames]);
   const sellerLegend = useMemo(
     () =>
       sellerWeekBuckets[0]?.bySeller.map((seller) => ({ name: seller.name, color: seller.color })) ?? [],
