@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { fetchDailyTotals, type DailyTotal } from "../distribuidora.client";
 import { formatMoney } from "../distribuidora.shared";
 import { IncomePanel, profitOf } from "./IncomePanel";
@@ -10,9 +10,10 @@ import { IncomePanel, profitOf } from "./IncomePanel";
 const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const WEEKDAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
-type Props = { margin: number; onMarginChange: (margin: number) => void };
+// chart: la grafica de la SEMANA (lunes a hoy), va abajo de los totales del mes.
+type Props = { margin: number; onMarginChange: (margin: number) => void; chart?: ReactNode };
 
-export function MonthSales({ margin, onMarginChange }: Props) {
+export function MonthSales({ margin, onMarginChange, chart }: Props) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -92,6 +93,7 @@ export function MonthSales({ margin, onMarginChange }: Props) {
       {rows ? (
         <>
           <IncomePanel label={`Ingresos de ${MONTH_NAMES[month].toLowerCase()}`} total={monthTotal} margin={margin} onMarginChange={onMarginChange} />
+          {chart}
 
           {weeks.map((week) => {
             const open = openWeeks.has(week.number);
